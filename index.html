@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuraStudy - Smart AI Study Hub</title>
+    <!-- Google Fonts: Outfit & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="./index.css">
+</head>
+<body class="dark-theme">
+    <!-- Global Decorative Gradients -->
+    <div class="bg-gradient-glow top-left"></div>
+    <div class="bg-gradient-glow bottom-right"></div>
+
+    <div class="app-container">
+        <!-- Header / Navigation -->
+        <header class="app-header">
+            <div class="logo-section">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <h1>Aura<span>Study</span></h1>
+            </div>
+            
+            <div class="nav-actions">
+                <button id="theme-toggle" class="icon-btn" title="Toggle Theme">
+                    <i class="fa-solid fa-sun"></i>
+                </button>
+                <button id="settings-btn" class="action-btn outline-btn" title="Configure API Settings">
+                    <i class="fa-solid fa-key"></i> API Key
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="app-main">
+            <!-- 1. Upload & Initial Welcome Section (Visible when no document is active) -->
+            <section id="welcome-view" class="main-section active">
+                <div class="welcome-card glass-panel">
+                    <div class="welcome-header">
+                        <h2>Simplify Your Study Flow</h2>
+                        <p>Upload any study note, textbook page (PDF), or handwritten note (Photo). Our AI-powered study companion will instantly extract key concepts, simplify them, and generate flashcards, quizzes, and a custom interactive chat tutor.</p>
+                    </div>
+
+                    <!-- Drag and Drop Area -->
+                    <div id="drop-zone" class="upload-drop-zone">
+                        <input type="file" id="file-input" accept=".pdf,image/png,image/jpeg,image/jpg" style="display: none;">
+                        <div class="upload-icon">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                        </div>
+                        <h3>Drag & Drop Study Material</h3>
+                        <p>Supports PDFs, PNGs, and JPEGs up to 100MB</p>
+                        <span class="or-separator">or</span>
+                        <button id="select-file-btn" class="action-btn primary-btn">Browse Files</button>
+                    </div>
+
+                    <div id="upload-status" class="status-message hidden">
+                        <i class="fa-solid fa-circle-notch fa-spin"></i>
+                        <span id="status-text">Uploading and processing document...</span>
+                    </div>
+
+                    <!-- Setup Warning (If API Key is missing) -->
+                    <div id="api-warning" class="api-warning-banner">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <p>To begin processing documents, please configure your <strong>Gemini API Key</strong> in the settings first.</p>
+                        <button id="warning-setup-btn" class="action-btn warning-btn">Set Up Now</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. Dashboard View (Visible once a document is uploaded and processed) -->
+            <section id="dashboard-view" class="main-section hidden">
+                <div class="dashboard-layout">
+                    <!-- Left Sidebar: Document Info & Navigation -->
+                    <aside class="dashboard-sidebar glass-panel">
+                        <div class="doc-card">
+                            <div class="doc-icon">
+                                <i class="fa-solid fa-file-invoice"></i>
+                            </div>
+                            <div class="doc-details">
+                                <h3 id="doc-title">chapter_4_mitosis.pdf</h3>
+                                <p id="doc-size">1.2 MB</p>
+                            </div>
+                            <button id="close-doc-btn" class="close-btn" title="Remove Document">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+
+                        <!-- Tab Navigation List -->
+                        <nav class="study-nav">
+                            <button class="nav-tab active" data-tab="summary">
+                                <i class="fa-solid fa-align-left"></i>
+                                <span>Simplified Notes</span>
+                            </button>
+                            <button class="nav-tab" data-tab="flashcards">
+                                <i class="fa-solid fa-clone"></i>
+                                <span>Flashcards</span>
+                            </button>
+                            <button class="nav-tab" data-tab="quiz">
+                                <i class="fa-solid fa-clipboard-question"></i>
+                                <span>Interactive Quiz</span>
+                            </button>
+                            <button class="nav-tab" data-tab="chat">
+                                <i class="fa-solid fa-user-graduate"></i>
+                                <span>AI Study Chat</span>
+                            </button>
+                        </nav>
+                        
+                        <div class="sidebar-footer">
+                            <button id="new-doc-btn" class="action-btn block-btn outline-btn">
+                                <i class="fa-solid fa-plus"></i> New Document
+                            </button>
+                        </div>
+                    </aside>
+
+                    <!-- Right Main Content Area: Renders Active Component -->
+                    <article class="dashboard-content glass-panel">
+                        <!-- Tab Content: Simplified Summary -->
+                        <div id="tab-summary" class="tab-pane active">
+                            <div class="pane-header">
+                                <h2><i class="fa-solid fa-wand-magic-sparkles"></i> Simplified Study Guide</h2>
+                                <p>We've extracted and simplified the core concepts of your material below.</p>
+                            </div>
+                            <div id="summary-container" class="study-content">
+                                <!-- Dynamically Rendered by js/components/summary.js -->
+                            </div>
+                        </div>
+
+                        <!-- Tab Content: Flashcards -->
+                        <div id="tab-flashcards" class="tab-pane">
+                            <div class="pane-header">
+                                <h2><i class="fa-solid fa-clone"></i> 3D Flashcards</h2>
+                                <p>Practice active recall to lock in definitions and key concepts.</p>
+                            </div>
+                            <div id="flashcards-container" class="study-content">
+                                <!-- Dynamically Rendered by js/components/flashcards.js -->
+                            </div>
+                        </div>
+
+                        <!-- Tab Content: Quiz -->
+                        <div id="tab-quiz" class="tab-pane">
+                            <div class="pane-header">
+                                <h2><i class="fa-solid fa-clipboard-question"></i> Knowledge Quiz</h2>
+                                <p>Evaluate your comprehension with interactive multiple-choice questions.</p>
+                            </div>
+                            <div id="quiz-container" class="study-content">
+                                <!-- Dynamically Rendered by js/components/quiz.js -->
+                            </div>
+                        </div>
+
+                        <!-- Tab Content: AI Study Chat -->
+                        <div id="tab-chat" class="tab-pane flex-pane">
+                            <div class="pane-header">
+                                <h2><i class="fa-solid fa-user-graduate"></i> AI Study Partner</h2>
+                                <p>Ask questions specific to your document. Your AI tutor has full context.</p>
+                            </div>
+                            <div id="chat-container" class="study-content-flex">
+                                <!-- Dynamically Rendered by js/components/chat.js -->
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </section>
+        </main>
+
+        <!-- API Settings Modal -->
+        <div id="settings-modal" class="modal-overlay hidden">
+            <div class="modal-card glass-panel animate-pop">
+                <div class="modal-header">
+                    <h2><i class="fa-solid fa-gears"></i> API Configuration</h2>
+                    <button id="close-modal-btn" class="modal-close"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="api-key-input">Gemini API Key</label>
+                        <div class="input-with-icon">
+                            <i class="fa-solid fa-key"></i>
+                            <input type="password" id="api-key-input" placeholder="AIzaSy...">
+                        </div>
+                        <p class="form-help">Your API key is saved safely in your browser's local storage and is sent directly to Google's API.</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="model-select">AI Engine Model</label>
+                        <select id="model-select">
+                            <option value="gemini-1.5-flash" selected>Gemini 1.5 Flash (Super Fast & Light)</option>
+                            <option value="gemini-2.0-flash">Gemini 2.0 Flash (Recommended & Multimodal)</option>
+                            <option value="gemini-2.5-flash">Gemini 2.5 Flash (Newest Standard)</option>
+                            <option value="gemini-1.5-pro">Gemini 1.5 Pro (Powerful, Slower)</option>
+                        </select>
+                        <p class="form-help">Flash models are recommended for fast response times and robust OCR performance on photos.</p>
+                    </div>
+
+                    <div class="info-alert">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <p>Don't have an API Key? You can get a free key in just 60 seconds from the <a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer">Google AI Studio Dashboard <i class="fa-solid fa-arrow-up-right-from-square"></i></a>.</p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button id="cancel-settings-btn" class="action-btn outline-btn">Cancel</button>
+                    <button id="save-settings-btn" class="action-btn primary-btn">Save Configurations</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ES6 Module Scripts -->
+    <script type="module" src="./js/app.js"></script>
+</body>
+</html>
